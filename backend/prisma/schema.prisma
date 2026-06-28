@@ -1,0 +1,163 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  CUSTOMER
+  OPERATOR
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  READY_FOR_PICKUP
+  ISSUED
+  CANCELLED
+}
+
+model User {
+  id           String         @id @default(uuid())
+  email        String         @unique
+  passwordHash String
+  fullName     String
+  role         Role           @default(CUSTOMER)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  
+  orders       Order[]
+  refreshTokens RefreshToken[]
+  auditLogs    AuditLog[]
+  
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("refresh_tokens")
+}
+
+model Order {
+  id           String      @id @default(uuid())
+  staffNumber  Int
+  businessDate DateTime    @db.Date
+  qrToken      String?     @unique
+  status       OrderStatus @default(PENDING_PAYMENT)
+  totalPrice   Decimal     @db.Decimal(10, 2)
+  userId       String
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  
+  user       User        @relation(fields: [userId], references: [id])
+  orderDishes OrderDish[]
+  
+  @@unique([businessDate, staffNumber])
+  @@map("orders")
+}
+
+model OrderDish {
+  id       String  @id @default(uuid())
+  orderId  String
+  dishId   String
+  quantity Int
+  price    Decimal @db.Decimal(10, 2)
+  
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  dish  Dish  @relation(fields: [dishId], references: [id])
+  
+  @@map("order_dishes")
+}
+
+model Dish {
+  id          String   @id @default(uuid())
+  name        String
+  description String
+  imageUrl    String?
+  price       Decimal  @db.Decimal(10, 2)
+  calories    Int
+  proteins    Decimal  @db.Decimal(5, 2)
+  fats        Decimal  @db.Decimal(5, 2)
+  carbs       Decimal  @db.Decimal(5, 2)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  ingredients   DishIngredient[]
+  orderDishes   OrderDish[]
+  menuDishes    MenuDish[]
+  
+  @@map("dishes")
+}
+
+model Ingredient {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  dishIngredients DishIngredient[]
+  
+  @@map("ingredients")
+}
+
+model DishIngredient {
+  id           String @id @default(uuid())
+  dishId       String
+  ingredientId String
+  
+  dish       Dish       @relation(fields: [dishId], references: [id], onDelete: Cascade)
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+  
+  @@unique([dishId, ingredientId])
+  @@map("dish_ingredients")
+}
+
+model Menu {
+  id        String   @id @default(uuid())
+  weekday   Int      @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  menuDishes MenuDish[]
+  
+  @@map("menus")
+}
+
+model MenuDish {
+  id       String @id @default(uuid())
+  menuId   String
+  dishId   String
+  position Int
+  
+  menu Menu @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  dish Dish @relation(fields: [dishId], references: [id])
+  
+  @@unique([menuId, dishId])
+  @@map("menu_dishes")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  actorId   String?
+  action    String
+  entity    String
+  entityId  String?
+  metadata  Json?
+  timestamp DateTime @default(now())
+  
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  
+  @@map("audit_logs")
+}

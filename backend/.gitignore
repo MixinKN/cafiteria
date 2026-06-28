@@ -1,0 +1,453 @@
+# compiled output
+/dist
+/node_modules
+
+# Logs
+logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# OS
+.DS_Store
+
+# Tests
+/coverage
+/.nyc_output
+
+# IDEs and editors
+/.idea
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# IDE - VSCode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Environment
+.env
+.env.test
+.env.production
+
+# Prisma
+prisma/dev.db
+prisma/dev.db-journal
+Final Package Additions
+backend/package.json (with missing dependency)
+Add to dependencies if not already present:
+{
+  "dependencies": {
+    "tailwindcss-animate": "^1.0.7"
+  }
+}
+frontend/package.json (complete with all dependencies)
+{
+  "name": "cafeteria-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "test": "jest",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "next": "^15.0.0",
+    "react": "^18.3.0",
+    "react-dom": "^18.3.0",
+    "@tanstack/react-query": "^5.17.0",
+    "zustand": "^4.4.7",
+    "axios": "^1.6.5",
+    "react-hook-form": "^7.49.3",
+    "zod": "^3.22.4",
+    "@hookform/resolvers": "^3.3.4",
+    "class-variance-authority": "^0.7.0",
+    "clsx": "^2.1.0",
+    "tailwind-merge": "^2.2.0",
+    "lucide-react": "^0.303.0",
+    "html5-qrcode": "^2.3.8",
+    "qrcode.react": "^3.1.0",
+    "date-fns": "^3.0.6",
+    "recharts": "^2.10.3",
+    "@radix-ui/react-dialog": "^1.0.5",
+    "@radix-ui/react-dropdown-menu": "^2.0.6",
+    "@radix-ui/react-label": "^2.0.2",
+    "@radix-ui/react-select": "^2.0.0",
+    "@radix-ui/react-slot": "^1.0.2",
+    "@radix-ui/react-tabs": "^1.0.4",
+    "@radix-ui/react-checkbox": "^1.0.4",
+    "@radix-ui/react-toast": "^1.1.5",
+    "@radix-ui/react-sheet": "^1.0.4",
+    "tailwindcss-animate": "^1.0.7"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.3",
+    "@types/node": "^20.10.6",
+    "@types/react": "^18.2.46",
+    "@types/react-dom": "^18.2.18",
+    "tailwindcss": "^3.4.0",
+    "postcss": "^8.4.32",
+    "autoprefixer": "^10.4.16",
+    "eslint": "^8.56.0",
+    "eslint-config-next": "^15.0.0",
+    "@playwright/test": "^1.40.1",
+    "jest": "^29.7.0",
+    "@testing-library/react": "^14.1.2",
+    "@testing-library/jest-dom": "^6.1.5"
+  }
+}
+Installation & Deployment Guide
+COMPLETE_SETUP_GUIDE.md
+# Complete Setup & Deployment Guide
+
+## Prerequisites
+
+- Docker & Docker Compose (v2.0+)
+- Node.js 20+ (for local development)
+- Git
+
+## 🚀 Production Deployment (Recommended)
+
+### Option 1: Docker Compose (Easiest)
+
+```bash
+# Clone the repository
+git clone <your-repo-url>
+cd corporate-cafeteria
+
+# Start all services
+docker compose up --build
+
+# Access the application
+# Frontend: http://localhost
+# Backend API: http://localhost/api
+# Swagger Docs: http://localhost/api/docs
+That’s it! The system will: - ✅ Start PostgreSQL database - ✅ Run Prisma migrations - ✅ Seed demo data - ✅ Start backend API - ✅ Start frontend app - ✅ Configure Nginx reverse proxy
+Option 2: Kubernetes (Advanced)
+# Create namespace
+kubectl create namespace cafeteria
+
+# Apply configurations
+kubectl apply -f k8s/
+
+# Access via LoadBalancer or Ingress
+💻 Local Development
+Backend Development
+cd backend
+
+# Install dependencies
+npm install
+
+# Setup environment
+cp .env.example .env
+# Edit .env with your local PostgreSQL connection
+
+# Run migrations
+npx prisma migrate dev
+
+# Seed database
+npx prisma db seed
+
+# Start development server
+npm run start:dev
+
+# API will be available at http://localhost:3001/api
+# Swagger docs at http://localhost:3001/api/docs
+Frontend Development
+cd frontend
+
+# Install dependencies
+npm install
+
+# Setup environment
+cp .env.example .env
+# NEXT_PUBLIC_API_URL=http://localhost:3001/api
+
+# Start development server
+npm run dev
+
+# App will be available at http://localhost:3000
+🧪 Testing
+Backend Tests
+cd backend
+
+# Unit tests
+npm run test
+
+# E2E tests
+npm run test:e2e
+
+# Test coverage
+npm run test:cov
+Frontend Tests
+cd frontend
+
+# E2E tests with Playwright
+npx playwright test
+
+# Run with UI
+npx playwright test --ui
+
+# Debug mode
+npx playwright test --debug
+🗄️ Database Management
+Access PostgreSQL
+# Via Docker
+docker exec -it cafeteria-postgres psql -U cafeteria -d cafeteria_db
+
+# Via Prisma Studio (GUI)
+cd backend
+npx prisma studio
+Run Migrations
+cd backend
+
+# Create new migration
+npx prisma migrate dev --name your_migration_name
+
+# Apply migrations
+npx prisma migrate deploy
+
+# Reset database (development only!)
+npx prisma migrate reset
+Backup Database
+# Backup
+docker exec cafeteria-postgres pg_dump -U cafeteria cafeteria_db > backup.sql
+
+# Restore
+docker exec -i cafeteria-postgres psql -U cafeteria cafeteria_db < backup.sql
+🔐 Security
+Change Default Secrets
+Before deploying to production, update:
+Backend (.env):
+JWT_SECRET=your-strong-random-secret-here
+JWT_REFRESH_SECRET=your-strong-random-refresh-secret-here
+DATABASE_URL=postgresql://user:password@host:5432/db
+Generate Secure Secrets:
+# Generate random secrets
+openssl rand -base64 32
+Update Default User Passwords
+After first deployment: 1. Login as admin 2. Navigate to /admin/users 3. Change all default passwords
+📊 Monitoring
+Logs
+# View all logs
+docker compose logs -f
+
+# Backend logs only
+docker compose logs -f backend
+
+# Frontend logs only
+docker compose logs -f frontend
+
+# PostgreSQL logs
+docker compose logs -f postgres
+Health Checks
+# Backend health
+curl http://localhost/api/health
+
+# Database connection test
+docker exec cafeteria-backend npx prisma db push --accept-data-loss
+🔧 Troubleshooting
+Container won’t start
+# Check logs
+docker compose logs
+
+# Rebuild from scratch
+docker compose down -v
+docker compose up --build
+Database connection errors
+# Check PostgreSQL is running
+docker compose ps
+
+# Verify connection
+docker exec cafeteria-postgres pg_isready -U cafeteria
+Port conflicts
+If ports 80, 3000, 3001, or 5432 are in use:
+Edit docker-compose.yml:
+services:
+  nginx:
+    ports:
+      - "8080:80"  # Change external port
+Clear all data and restart
+# Stop and remove everything
+docker compose down -v
+
+# Remove all images
+docker compose down --rmi all
+
+# Rebuild
+docker compose up --build
+📈 Performance Optimization
+Production Build
+# Backend
+cd backend
+npm run build
+NODE_ENV=production npm run start:prod
+
+# Frontend
+cd frontend
+npm run build
+npm start
+Database Optimization
+-- Add indexes for frequently queried fields
+CREATE INDEX idx_orders_business_date ON orders(business_date);
+CREATE INDEX idx_orders_status ON orders(status);
+CREATE INDEX idx_orders_user_id ON orders(user_id);
+🔄 Updates & Migrations
+Update Application
+# Pull latest changes
+git pull origin main
+
+# Rebuild and restart
+docker compose up --build -d
+
+# Run new migrations
+docker exec cafeteria-backend npx prisma migrate deploy
+🌐 Environment Variables
+Backend Required Variables
+DATABASE_URL=postgresql://user:password@host:5432/db
+JWT_SECRET=your-jwt-secret
+JWT_REFRESH_SECRET=your-refresh-secret
+JWT_EXPIRES_IN=15m
+JWT_REFRESH_EXPIRES_IN=7d
+PORT=3001
+NODE_ENV=production
+Frontend Required Variables
+NEXT_PUBLIC_API_URL=http://localhost/api
+NODE_ENV=production
+📞 Support
+For issues or questions: 1. Check logs: docker compose logs 2. Review this guide 3. Check GitHub issues 4. Create new issue with logs
+🎉 Success Checklist
+After deployment, verify:
+Frontend loads at http://localhost
+Can login with demo credentials
+API docs accessible at http://localhost/api/docs
+Can create and view orders
+QR codes generate correctly
+Admin panel accessible
+Operator interface works
+Database persists data across restarts
+Congratulations! Your Corporate Cafeteria System is running! 🎊
+
+## Final Verification Script
+
+### scripts/verify-setup.sh
+
+```bash
+#!/bin/bash
+
+echo "🔍 Verifying Corporate Cafeteria System Setup..."
+echo ""
+
+# Check if Docker is running
+if ! docker info > /dev/null 2>&1; then
+    echo "❌ Docker is not running. Please start Docker."
+    exit 1
+fi
+echo "✅ Docker is running"
+
+# Check if docker-compose file exists
+if [ ! -f "docker-compose.yml" ]; then
+    echo "❌ docker-compose.yml not found"
+    exit 1
+fi
+echo "✅ docker-compose.yml found"
+
+# Check if services are running
+services=("cafeteria-postgres" "cafeteria-backend" "cafeteria-frontend" "cafeteria-nginx")
+for service in "${services[@]}"; do
+    if docker ps | grep -q "$service"; then
+        echo "✅ $service is running"
+    else
+        echo "❌ $service is not running"
+    fi
+done
+
+# Check backend health
+echo ""
+echo "Checking backend health..."
+if curl -f http://localhost/api/health > /dev/null 2>&1; then
+    echo "✅ Backend API is healthy"
+else
+    echo "❌ Backend API is not responding"
+fi
+
+# Check frontend
+echo ""
+echo "Checking frontend..."
+if curl -f http://localhost > /dev/null 2>&1; then
+    echo "✅ Frontend is accessible"
+else
+    echo "❌ Frontend is not accessible"
+fi
+
+# Check database
+echo ""
+echo "Checking database..."
+if docker exec cafeteria-postgres pg_isready -U cafeteria > /dev/null 2>&1; then
+    echo "✅ PostgreSQL is ready"
+else
+    echo "❌ PostgreSQL is not ready"
+fi
+
+echo ""
+echo "📊 Verification complete!"
+echo ""
+echo "🌐 Access URLs:"
+echo "   Frontend: http://localhost"
+echo "   Backend: http://localhost/api"
+echo "   API Docs: http://localhost/api/docs"
+echo ""
+echo "👤 Demo Accounts:"
+echo "   Admin: admin@example.com / admin123"
+echo "   Operator: operator@example.com / operator123"
+echo "   Customer: customer@example.com / customer123"
+Make it executable:
+chmod +x scripts/verify-setup.sh
+Package.json Scripts for Root
+package.json (root)
+{
+  "name": "corporate-cafeteria",
+  "version": "1.0.0",
+  "description": "Complete corporate cafeteria ordering system",
+  "scripts": {
+    "start": "docker compose up",
+    "start:build": "docker compose up --build",
+    "stop": "docker compose down",
+    "clean": "docker compose down -v",
+    "logs": "docker compose logs -f",
+    "verify": "./scripts/verify-setup.sh",
+    "backend:dev": "cd backend && npm run start:dev",
+    "frontend:dev": "cd frontend && npm run dev",
+    "backend:test": "cd backend && npm run test",
+    "frontend:test": "cd frontend && npx playwright test",
+    "db:studio": "cd backend && npx prisma studio",
+    "db:migrate": "cd backend && npx prisma migrate deploy",
+    "db:seed": "cd backend && npx prisma db seed",
+    "db:reset": "cd backend && npx prisma migrate reset"
+  },
+  "keywords": [
+    "cafeteria",
+    "ordering-system",
+    "nestjs",
+    "nextjs",
+    "typescript",
+    "qr-code",
+    "docker"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "private": true
+}
+Quick Start Script
